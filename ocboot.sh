@@ -21,13 +21,26 @@ ensure_buildah() {
     fi
 }
 
+buildah_pull_if_missing() {
+    local img="$1"
+    echo "Using buildah pull $img"
+    if buildah pull --help 2>&1 | grep -q -- '--policy'; then
+        buildah pull --policy missing "$img"
+        return
+    fi
+    if buildah inspect "$img" >/dev/null 2>&1; then
+        echo "Image already present locally, skip pull: $img"
+        return
+    fi
+    buildah pull "$img"
+}
+
 buildah_from_image() {
     if buildah ps | grep $CONTAINER_NAME; then
         buildah rm $CONTAINER_NAME
     fi
     local img="$1"
-    echo "Using buildah pull $img"
-    buildah pull --policy missing "$img"
+    buildah_pull_if_missing "$img"
     buildah from --pull=false --name $CONTAINER_NAME "$img"
 }
 

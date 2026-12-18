@@ -927,6 +927,8 @@ def get_default_ip(args):
 def main():
     init_local_user_path()
     args = get_args()
+    if getattr(args, 'pip_mirror', None):
+        os.environ['OCBOOT_PIP_MIRROR'] = args.pip_mirror
     user_dns = []
     if args.dns:
         user_dns = [i for i in args.dns if is_valid_dns(i)]

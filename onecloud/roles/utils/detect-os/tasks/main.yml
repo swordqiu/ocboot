@@ -207,10 +207,42 @@
     path: /usr/bin/python3
   register: python3_stat
 
+- name: Read /usr/bin/python3 version
+  command: /usr/bin/python3 -c "import sys; print('%d.%d.%d' % sys.version_info[:3])"
+  register: system_python3_version
+  changed_when: false
+  failed_when: false
+  when: python3_stat.stat.exists
+
+# Ansible 2.17+ refuses Python 2.7 and 3.6. Keep the interpreter chosen for
+# CentOS 7 (/usr/bin/python) when /usr/bin/python3 is older than that.
+- name: Minimum Python for this Ansible
+  set_fact:
+    ocboot_min_python: "2.6.0"
+
+- name: Ansible 2.17 needs Python >= 3.7
+  set_fact:
+    ocboot_min_python: "3.7.0"
+  when: ansible_version.full is version('2.17', '>=')
+
+- name: Ansible 2.18 needs Python >= 3.8
+  set_fact:
+    ocboot_min_python: "3.8.0"
+  when: ansible_version.full is version('2.18', '>=')
+
+- name: Ansible 2.20 needs Python >= 3.9
+  set_fact:
+    ocboot_min_python: "3.9.0"
+  when: ansible_version.full is version('2.20', '>=')
+
 - name: Set python interpreter
   set_fact:
     ansible_python_interpreter: "/usr/bin/python3"
-  when: python3_stat.stat.exists
+  when:
+    - python3_stat.stat.exists
+    - system_python3_version.rc | default(1) == 0
+    - system_python3_version.stdout is version(ocboot_min_python, '>=')
+    - system_python3_version.stdout is version(ansible_python_version | default('0.0.0'), '>=')
 
 - debug: var=online_status
 

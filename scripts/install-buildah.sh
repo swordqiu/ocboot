@@ -203,11 +203,11 @@ ensure_buildah() {
         return
     fi
 
-	if is_centos_obsolete; then
+    if is_centos_obsolete; then
         sed -i 's/^mirrorlist/#mirrorlist/g' /etc/yum.repos.d/CentOS-*
         sed -i 's/^#baseurl/baseurl/g' /etc/yum.repos.d/CentOS-*
-        sed -i 's/mirror.centos.org/vault.centos.org/g' /etc/yum.repos.d/CentOS-*
-	fi
+        sed -i 's/http:\/\/mirror.centos.org/https:\/\/mirrors.aliyun.com/g' /etc/yum.repos.d/CentOS-*
+    fi
 
     if hash buildah &>/dev/null; then
         return

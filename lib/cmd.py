@@ -83,6 +83,10 @@ def run_ansible_playbook(hosts_f, playbook_f, debug_level=0, vars=None):
     """
 
     init_local_user_path()
+    init_ansible_playbook_path()
+
+    from lib.target_python import prepare_inventory_python
+    ansible_bin = prepare_inventory_python(hosts_f, vars) or "ansible-playbook"
 
     debug_flag = ''
     if debug_level == 0:
@@ -91,7 +95,7 @@ def run_ansible_playbook(hosts_f, playbook_f, debug_level=0, vars=None):
         if debug_level > 0:
             debug_flag = '-' + 'v' * debug_level
 
-    cmd = ["ansible-playbook"]
+    cmd = [ansible_bin]
 
     if vars:
         vars_f = "./oc_vars.yml"
